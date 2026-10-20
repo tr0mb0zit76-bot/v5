@@ -3,7 +3,46 @@
 > **Синхронизация:** Yandex Disk `Exchange/CRM/` · **Код:** `git pull` в `v5.local` · **Не через git:** Obsidian vault, `~/.cursor/mcp.json` (prod-токен).  
 > Источник в git: `docs/sync/Cursor-handoff-latest.md` → `pwsh -File scripts/sync-docs-to-yandex.ps1`
 
-**Обновлено:** 2026-10-05 15:55 · **Ветка:** `master` · **тема:** пилот ЭПД sandbox credentials
+**Обновлено:** 2026-10-20 · **Ветка:** `master` · **тема:** Hive Mind — sqlite вне Яндекс.Диска
+
+### Итог — `vault (копия с компьютера …).db-shm` в `Exchange/.hivemind`
+
+| Блок | Статус |
+| --- | --- |
+| ~13 тыс. конфликтных `*.db-shm` (~430 МБ) с TR0MBHONOR / TR0MB0C0MP | ✅ удалены локально, Диск дозаливает удаления |
+| Причина | SQLite WAL (`vault.db-shm`) лежит в синхронизируемой папке; Яндекс.Диск 4 не умеет исключить `*.db-shm` и на каждый конфликт пишет «копия с компьютера ИМЯ (N)» |
+| Рабочая база TR0MBHONOR | `%LOCALAPPDATA%\HiveMind\Exchange\vault.db` (33 заметки) |
+| Лаунчер | `tools/hivemind-mcp-start.mjs` — не в git (`.gitignore`). Канон для второго ПК: `Exchange/for_note/tools/hivemind-mcp-start.mjs` |
+
+**Почему так:** пока `vault.db-shm` открыт, клиент не заменяет файл и сохраняет входящую версию под новым именем. Номер только растёт.
+
+**На TR0MB0C0MP:** скопировать `for_note/tools/hivemind-mcp-start.mjs` → `v5.local/tools/`, перезапустить Cursor. Лаунчер сам копирует базу в `%LOCALAPPDATA%\HiveMind\Exchange\`, если её ещё нет, и патчит npx-кэш `@hiveforge/hivemind-mcp`, чтобы не писать sqlite в vault. После перезапуска удалить из `Exchange/.hivemind` только `vault.db`, `vault.db-wal`, `vault.db-shm`. `skipped-files.log` оставить.
+
+**Не делать:** запускать Hive Mind в обход лаунчера и снова класть живую sqlite в папку Диска. Маски исключений у клиента Диска 4 нет.
+
+**Следующий шаг:** большой ПК — подтянуть лаунчер и убрать три sqlite-файла из `.hivemind`.
+
+---
+
+**Обновлено (архив):** 2026-10-05 16:20 · **тема:** ЭТрН fill «ok» но форма пустая
+
+### Итог сессии 2026-10-05 (продолж.) — UI ЭТрН 08 пустой
+
+| Блок | Статус |
+| --- | --- |
+| ЭТрН в списке «№ 214» = тот же `00000000008` (`ea9b00da-…`) | ✅ |
+| `ТитулГрузоотправителяТранспортнаяНакладнаяНомер` = `"214"` (id заказа CRM) | ⚠️ баг fill 1С: берёт `crm_order.id`, не `number` |
+| `POST /hs/crm/epd/etrn/fill` под Admin | HTTP 200 `ok`, Date обновился |
+| Форма «Оформление» (ГО/ГП/груз/водитель) | ❌ пусто — fill не пишет титульные структуры UI |
+| CRM: fill ЭЭР + ТЗ `docs/one-c-eer-title-fill-tz.md` | ✅ код; endpoint 1С ещё нет |
+
+**Им (1С):** метод fill отвечает `ok`, но форма остаётся с красными «Заполнить»; номер заявки в титуле = `214` вместо `АС-ТД-968`. Нужно писать те же структуры, что кнопка «Заполнить» в форме.
+
+**Следующий шаг:** эскалация fill ЭТрН на 1С + ТЗ ЭЭР; CRM create/fill wiring готов.
+
+---
+
+**Обновлено (архив):** 2026-10-05 15:55 · **тема:** пилот ЭПД sandbox credentials
 
 ### Итог сессии 2026-10-05 — sandbox Basic Auth Admin
 

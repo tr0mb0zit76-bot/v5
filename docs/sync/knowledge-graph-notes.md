@@ -41,10 +41,20 @@
 
 **Рекомендация:** оставить vault на **продукт + решения + runbook**; в карточках компонентов — таблица «ключевые файлы» (как в `v5-local-Components-Fleet-Own-Fleet.md`). Код-граф — только для сложных подсистем, если реально мешает ориентироваться.
 
+## База Hive Mind не в Яндекс.Диске
+
+Индекс — SQLite `vault.db` в режиме WAL. Рядом появляются `vault.db-wal` и `vault.db-shm` (служебный файл 32 КБ). Если они лежат в `Exchange/.hivemind`, Яндекс.Диск плодит `vault (копия с компьютера ИМЯПК) (N).db-shm`: клиент 4.0 не исключает маски, а файл переписывается, пока идёт заливка.
+
+Канон:
+
+- база машины: `%LOCALAPPDATA%\HiveMind\Exchange\vault.db`;
+- лаунчер `tools/hivemind-mcp-start.mjs` выставляет `HIVEMIND_DB_PATH` (файл не в git, копия — `Exchange/for_note/tools/`);
+- в `.hivemind` на Диске остаётся только `skipped-files.log`, не sqlite.
+
 ## Cursor «память» vs Obsidian
 
 - **Cursor Memory / прошлые чаты** — эвристика агента, не канон.
 - **Канон для второго ПК:** `git pull` + `Cursor-handoff-latest.md` + `sync-docs-to-yandex.ps1`.
 - Obsidian — для человека и `@`-контекста в Cursor, не замена тестов и кода.
 
-*Обновлено: 2026-06-23.*
+*Обновлено: 2026-10-20.*
