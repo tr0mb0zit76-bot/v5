@@ -135,6 +135,9 @@ return [
         /** После OData-create ЭТрН вызывать HTTP fill титула. */
         'etrn_fill_enabled' => filter_var(env('ONE_C_EPD_ETRN_FILL_ENABLED', true), FILTER_VALIDATE_BOOL),
         'etrn_fill_path' => (string) env('ONE_C_EPD_ETRN_FILL_PATH', '/hs/crm/epd/etrn/fill'),
+        /** После OData-create ЭЭР вызывать HTTP fill титула (нужен метод 1С, см. docs/one-c-eer-title-fill-tz.md). */
+        'eer_fill_enabled' => filter_var(env('ONE_C_EPD_EER_FILL_ENABLED', true), FILTER_VALIDATE_BOOL),
+        'eer_fill_path' => (string) env('ONE_C_EPD_EER_FILL_PATH', '/hs/crm/epd/eer/fill'),
     ],
 
     /**

@@ -69,4 +69,31 @@ class OneCEpdEtrnFillPayloadBuilderTest extends TestCase
         $this->assertSame('Иванов И.И.', $payload['driver']['full_name']);
         $this->assertSame('A111AA777', $payload['vehicle']['tractor_plate']);
     }
+
+    public function test_builds_eer_fill_json_with_eer_ref_field(): void
+    {
+        $builder = new OneCEpdEtrnFillPayloadBuilder;
+        $payload = $builder->build(
+            'eer-ref-1',
+            [
+                'organization_ref' => 'org-1',
+                'order_id' => 214,
+                'order_number' => 'АС-ТД-968',
+                'document_date' => '2026-09-07',
+                'counterparty' => ['inn' => '5835139805', 'name' => 'НОВАФАРМ'],
+                'parties' => ['carrier' => ['inn' => '5245031478', 'name' => 'МИРАРИТА']],
+                'route' => ['loading' => null, 'unloading' => null],
+                'cargo' => [],
+                'driver' => [],
+                'vehicle' => [],
+            ],
+            'cust-ref',
+            'car-ref',
+            OneCEpdEtrnFillPayloadBuilder::REF_FIELD_EER,
+        );
+
+        $this->assertSame('eer-ref-1', $payload['eer_ref']);
+        $this->assertArrayNotHasKey('etrn_ref', $payload);
+        $this->assertSame(214, $payload['crm_order']['id']);
+    }
 }

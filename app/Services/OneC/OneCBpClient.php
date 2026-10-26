@@ -59,16 +59,56 @@ final class OneCBpClient
      */
     public function fillEtrnTitle(string $ref, array $stubPayload): array
     {
+        return $this->fillEpdTitle(
+            $ref,
+            $stubPayload,
+            OneCEpdEtrnFillPayloadBuilder::REF_FIELD_ETRN,
+            (string) config('one_c.epd.etrn_fill_path', '/hs/crm/epd/etrn/fill'),
+            'ЭТрН',
+            'etrn_number',
+        );
+    }
+
+    /**
+     * Заполнить титул исходящей ЭЭР через HTTP-сервис 1С (после OData-create).
+     *
+     * @param  array<string, mixed>  $stubPayload  результат OneCEpdStubMapper::map()
+     * @return array{ok: bool, eer_ref: string, eer_number: ?string, raw: array<string, mixed>}
+     */
+    public function fillExpeditionReceiptTitle(string $ref, array $stubPayload): array
+    {
+        return $this->fillEpdTitle(
+            $ref,
+            $stubPayload,
+            OneCEpdEtrnFillPayloadBuilder::REF_FIELD_EER,
+            (string) config('one_c.epd.eer_fill_path', '/hs/crm/epd/eer/fill'),
+            'ЭЭР',
+            'eer_number',
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $stubPayload
+     * @return array{ok: bool, etrn_ref?: string, etrn_number?: ?string, eer_ref?: string, eer_number?: ?string, raw: array<string, mixed>}
+     */
+    private function fillEpdTitle(
+        string $ref,
+        array $stubPayload,
+        string $refField,
+        string $path,
+        string $label,
+        string $numberField,
+    ): array {
         $driver = (string) config('one_c.driver', 'fake');
 
         return match ($driver) {
             'fake' => [
                 'ok' => true,
-                'etrn_ref' => $ref,
-                'etrn_number' => null,
+                $refField => $ref,
+                $numberField => null,
                 'raw' => ['ok' => true, 'fake' => true],
             ],
-            'http' => $this->fillEtrnTitleHttp($ref, $stubPayload),
+            'http' => $this->fillEpdTitleHttp($ref, $stubPayload, $refField, $path, $label, $numberField),
             default => throw ValidationException::withMessages([
                 'one_c' => "Неизвестный драйвер 1С: {$driver}.",
             ]),
@@ -77,10 +117,16 @@ final class OneCBpClient
 
     /**
      * @param  array<string, mixed>  $stubPayload
-     * @return array{ok: bool, etrn_ref: string, etrn_number: ?string, raw: array<string, mixed>}
+     * @return array{ok: bool, etrn_ref?: string, etrn_number?: ?string, eer_ref?: string, eer_number?: ?string, raw: array<string, mixed>}
      */
-    private function fillEtrnTitleHttp(string $ref, array $stubPayload): array
-    {
+    private function fillEpdTitleHttp(
+        string $ref,
+        array $stubPayload,
+        string $refField,
+        string $path,
+        string $label,
+        string $numberField,
+    ): array {
         $base = $this->resolveBaseUrl($stubPayload);
         $customer = is_array($stubPayload['counterparty'] ?? null) ? $stubPayload['counterparty'] : [];
         $carrier = is_array($stubPayload['parties']['carrier'] ?? null) ? $stubPayload['parties']['carrier'] : [];
@@ -92,14 +138,14 @@ final class OneCBpClient
             $stubPayload,
             $customerRef,
             $carrierRef,
+            $refField,
         );
 
-        $path = (string) config('one_c.epd.etrn_fill_path', '/hs/crm/epd/etrn/fill');
         $response = $this->http($base)->acceptJson()->asJson()->post($base.$path, $body);
 
         if (! $response->successful()) {
             throw new RuntimeException(
-                '1С отказала в fill ЭТрН: HTTP '.$response->status().' '.$response->body()
+                '1С отказала в fill '.$label.': HTTP '.$response->status().' '.$response->body()
             );
         }
 
@@ -109,13 +155,13 @@ final class OneCBpClient
         $ok = $okRaw === true || $okRaw === 'true' || $okRaw === 1 || $okRaw === '1';
         if (! $ok) {
             $message = (string) ($json['message'] ?? $response->body());
-            throw new RuntimeException('1С fill ЭТрН: '.$message);
+            throw new RuntimeException('1С fill '.$label.': '.$message);
         }
 
         return [
             'ok' => true,
-            'etrn_ref' => (string) ($json['etrn_ref'] ?? $ref),
-            'etrn_number' => isset($json['etrn_number']) ? (string) $json['etrn_number'] : null,
+            $refField => (string) ($json[$refField] ?? $ref),
+            $numberField => isset($json[$numberField]) ? (string) $json[$numberField] : null,
             'raw' => $json,
         ];
     }

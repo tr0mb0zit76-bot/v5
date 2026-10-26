@@ -239,6 +239,20 @@ final class OneCEpdStubSyncService
                     $fillWarning = 'ЭТрН создана, но fill титула не выполнен: '.$fillError->getMessage();
                     $raw['fill_error'] = $fillError->getMessage();
                 }
+            } elseif (
+                $documentType === OrderOneCDocument::TYPE_EXPEDITION_RECEIPT
+                && (bool) config('one_c.epd.eer_fill_enabled', true)
+            ) {
+                try {
+                    $fill = $this->client->fillExpeditionReceiptTitle((string) $result['ref'], $payload);
+                    $raw['fill'] = $fill['raw'];
+                    if (! empty($fill['eer_number'])) {
+                        $result['number'] = $fill['eer_number'];
+                    }
+                } catch (Throwable $fillError) {
+                    $fillWarning = 'ЭЭР создана, но fill титула не выполнен: '.$fillError->getMessage();
+                    $raw['fill_error'] = $fillError->getMessage();
+                }
             }
 
             $document->fill([

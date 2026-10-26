@@ -5,16 +5,25 @@ declare(strict_types=1);
 namespace App\Services\OneC;
 
 /**
- * Снимок заказа CRM → JSON для POST /hs/crm/epd/etrn/fill.
+ * Снимок заказа CRM → JSON для POST fill титула ЭПД (ЭТрН / ЭЭР).
  */
 final class OneCEpdEtrnFillPayloadBuilder
 {
+    public const REF_FIELD_ETRN = 'etrn_ref';
+
+    public const REF_FIELD_EER = 'eer_ref';
+
     /**
      * @param  array<string, mixed>  $stubPayload  результат OneCEpdStubMapper::map()
      * @return array<string, mixed>
      */
-    public function build(string $etrnRef, array $stubPayload, ?string $customerRef = null, ?string $carrierRef = null): array
-    {
+    public function build(
+        string $documentRef,
+        array $stubPayload,
+        ?string $customerRef = null,
+        ?string $carrierRef = null,
+        string $refField = self::REF_FIELD_ETRN,
+    ): array {
         $customer = is_array($stubPayload['counterparty'] ?? null) ? $stubPayload['counterparty'] : [];
         $carrier = is_array($stubPayload['parties']['carrier'] ?? null) ? $stubPayload['parties']['carrier'] : [];
         $loading = is_array($stubPayload['route']['loading'] ?? null) ? $stubPayload['route']['loading'] : null;
@@ -48,7 +57,7 @@ final class OneCEpdEtrnFillPayloadBuilder
         $vehicle = is_array($stubPayload['vehicle'] ?? null) ? $stubPayload['vehicle'] : [];
 
         return [
-            'etrn_ref' => $etrnRef,
+            $refField => $documentRef,
             'organization_ref' => (string) ($stubPayload['organization_ref'] ?? ''),
             'crm_order' => [
                 'id' => (int) ($stubPayload['order_id'] ?? 0),

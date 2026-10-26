@@ -23,6 +23,7 @@ class OrderOneCEpdStubTest extends TestCase
             'one_c.driver' => 'fake',
             'one_c.epd.pilot_sandbox' => false,
             'one_c.epd.etrn_fill_enabled' => true,
+            'one_c.epd.eer_fill_enabled' => true,
         ]);
     }
 

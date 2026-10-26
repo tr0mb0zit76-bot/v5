@@ -3,7 +3,23 @@
 > **Синхронизация:** Yandex Disk `Exchange/CRM/` · **Код:** `git pull` в `v5.local` · **Не через git:** Obsidian vault, `~/.cursor/mcp.json` (prod-токен).  
 > Источник в git: `docs/sync/Cursor-handoff-latest.md` → `pwsh -File scripts/sync-docs-to-yandex.ps1`
 
-**Обновлено:** 2026-10-20 · **Ветка:** `master` · **HEAD:** `820ebf11` · **тема:** Hive Mind — sqlite вне Яндекс.Диска
+**Обновлено:** 2026-10-26 · **Ветка:** `master` · **тема:** fill титула ЭЭР + MCP снова в `.cursor/mcp.json`
+
+### Итог сессии 2026-10-26 — ЭЭР fill и конфиг Cursor
+
+| Блок | Статус |
+| --- | --- |
+| После create ЭЭР CRM зовёт `POST /hs/crm/epd/eer/fill` (`eer_ref`) | ✅ код + PHPUnit |
+| Endpoint и EntitySet ЭЭР на test2 | ❌ ещё нет у 1С; ТЗ `docs/one-c-eer-title-fill-tz.md` |
+| Проектный MCP снова в `.cursor/mcp.json` (был только `.disabled`) | ✅ без токенов |
+| `v5-crm-prod` и `exchange-obsidian` | только `~/.cursor/mcp.json`, не в git |
+| Плагин Figma | вырезан из `.cursor/settings.json` |
+
+**Следующий шаг:** перезагрузить окно Cursor, чтобы подхватить MCP. На 1С — EntitySet ЭЭР и метод fill. В `Exchange/.hivemind` всё ещё лежат `vault.db`, `vault.db-wal`, `vault.db-shm`.
+
+---
+
+**Обновлено (архив):** 2026-10-20 · **Ветка:** `master` · **HEAD:** `820ebf11` · **тема:** Hive Mind — sqlite вне Яндекс.Диска
 
 ### Итог — `vault (копия с компьютера …).db-shm` в `Exchange/.hivemind`
 
