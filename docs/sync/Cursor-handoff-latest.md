@@ -3,7 +3,35 @@
 > **Синхронизация:** Yandex Disk `Exchange/CRM/` · **Код:** `git pull` в `v5.local` · **Не через git:** Obsidian vault, `~/.cursor/mcp.json` (prod-токен).  
 > Источник в git: `docs/sync/Cursor-handoff-latest.md` → `pwsh -File scripts/sync-docs-to-yandex.ps1`
 
-## Latest — 2026-12-09 (TR0MB0C0MP → ноутбук ЗАБРАТЬ)
+## Latest — 2026-12-09 evening (tr0mbHonor → домашний ПК ОТДАТЬ)
+
+**Тема:** handoff ноутбук → home PC через Yandex Exchange · **не merge / не деплой**  
+**Продукт:** Traklo v5 / CRM (`C:\OSPanel\home\v5.local`, `tr0mb0zit76-bot/v5`) · рядом saas tip / Orientum  
+**Open PR:** [v5 #5](https://github.com/tr0mb0zit76-bot/v5/pull/5) HiveMind / Exchange sync (не merge без запроса)
+
+| Блок | Статус |
+| --- | --- |
+| Живая SQLite | `%LOCALAPPDATA%\HiveMind\Exchange\vault.db` (**не** в Я.Диске) |
+| `Exchange/.hivemind` | только `README-DO-NOT-PUT-SQLITE-HERE.md` + `skipped-files.log` (без `vault.db*`) |
+| Канон tools | `Exchange/for_note/tools/` → локально `sync-hivemind-launcher-to-local.ps1` |
+| Runbook | `docs/sync/hivemind-sqlite-outside-yandex.md` → `Exchange/CRM/…` |
+| Orientum 1C OData | HTTP+Basic OK; **0 EntitySets** — ждём публикации в 1С; creds в `ONE_C_*` (только имена переменных) |
+| Platform admin user-count | фикс на **saas #31**, не в v5 |
+
+**Решения этой сессии:** HiveMind SQLite остаётся off Yandex; destructive cleanup conflict-sqlite **не** делать по умолчанию на ОТДАТЬ; `vault.db*` не возвращать в `Exchange/.hivemind`.
+
+**Home PC ЗАБРАТЬ:**
+1. Дождаться синка `Exchange/CRM/` + `Exchange/for_note/tools/`
+2. `cd C:\OSPanel\home\v5.local` → `git pull` (ветка handoff / tip после merge по запросу)
+3. `pwsh -File scripts/sync-docs-to-yandex.ps1 -ExchangeRoot "<Exchange>"`
+4. `Exchange\for_note\tools\sync-hivemind-launcher-to-local.ps1` → `HIVEMIND_DB_PATH` → reload MCP
+5. После публикации EntitySets в 1С — повторный OData probe
+
+**Не делать:** класть `vault.db*` в `Exchange/.hivemind`; запускать Hive Mind в обход лаунчера.
+
+---
+
+### Архив — 2026-12-09 (TR0MB0C0MP → ноутбук ЗАБРАТЬ)
 
 **Тема:** двусторонний HiveMind / Exchange sync с десктопа · **не merge / не деплой**
 
