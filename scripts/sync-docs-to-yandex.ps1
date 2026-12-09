@@ -42,6 +42,7 @@ $map = @{
     'v5-local-Components-Contractor-Enrichment.md' = (Join-Path $componentsDir 'Contractor Enrichment.md')
     'v5-local-Components-OneC-BP-Connector.md' = (Join-Path $componentsDir 'OneC BP Connector.md')
     'knowledge-graph-notes.md'                   = (Join-Path $crmRoot 'knowledge-graph-notes.md')
+    'hivemind-sqlite-outside-yandex.md'          = (Join-Path $crmRoot 'hivemind-sqlite-outside-yandex.md')
     'sql-security-hygiene.md'                    = (Join-Path $crmRoot 'sql-security-hygiene.md')
 }
 
