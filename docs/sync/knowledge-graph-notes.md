@@ -57,4 +57,6 @@
 - **Канон для второго ПК:** `git pull` + `Cursor-handoff-latest.md` + `sync-docs-to-yandex.ps1`.
 - Obsidian — для человека и `@`-контекста в Cursor, не замена тестов и кода.
 
-*Обновлено: 2026-10-20.*
+*Обновлено: 2026-12-09 — ОТДАТЬ TR0MB0C0MP: канон tools в `Exchange/for_note/tools/`, sqlite только в `%LOCALAPPDATA%\HiveMind\Exchange\`, runbook в git + vault.*
+
+Подробный runbook: `docs/sync/hivemind-sqlite-outside-yandex.md` → vault `Exchange/CRM/hivemind-sqlite-outside-yandex.md`.

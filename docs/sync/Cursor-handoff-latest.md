@@ -3,7 +3,55 @@
 > **Синхронизация:** Yandex Disk `Exchange/CRM/` · **Код:** `git pull` в `v5.local` · **Не через git:** Obsidian vault, `~/.cursor/mcp.json` (prod-токен).  
 > Источник в git: `docs/sync/Cursor-handoff-latest.md` → `pwsh -File scripts/sync-docs-to-yandex.ps1`
 
-**Обновлено:** 2026-10-26 · **Ветка:** `master` · **тема:** fill титула ЭЭР + MCP снова в `.cursor/mcp.json`
+## Latest — 2026-12-09 (TR0MB0C0MP → ноутбук ЗАБРАТЬ)
+
+**Тема:** двусторонний HiveMind / Exchange sync с десктопа · **не merge / не деплой**
+
+| Блок | Статус |
+| --- | --- |
+| Живая SQLite | `%LOCALAPPDATA%\HiveMind\Exchange\vault.db` (**не** в Я.Диске) |
+| Канон лаунчера + cleanup | `Exchange/for_note/tools/` (`hivemind-mcp-start.mjs`, `cleanup-hivemind-yandex-conflicts.ps1`, `sync-hivemind-launcher-to-local.ps1`) |
+| Helper в git | `tools/sync-hivemind-launcher-to-local.ps1`, `tools/cleanup-hivemind-yandex-conflicts.ps1` (лаунчер `hivemind-*` остаётся gitignore → канон на Exchange) |
+| Runbook | `docs/sync/hivemind-sqlite-outside-yandex.md` → `Exchange/CRM/hivemind-sqlite-outside-yandex.md` |
+| KG notes | `docs/sync/knowledge-graph-notes.md` (ссылка на runbook) |
+
+**Ноутбук ЗАБРАТЬ:** `git pull` ветки handoff → `pwsh -File scripts/sync-docs-to-yandex.ps1` → дождаться синка `Exchange/for_note/tools/` → `sync-hivemind-launcher-to-local.ps1` → `HIVEMIND_DB_PATH` → reload MCP. Конфликтные sqlite на других машинах **не** чистить деструктивно из этой сессии.
+
+**Не делать:** класть `vault.db*` обратно в `Exchange/.hivemind`; запускать Hive Mind в обход лаунчера.
+
+---
+
+**Обновлено (архив):** 2026-11-19 · **Ветка:** `master` · **тема:** self-hosted packaging — Docker smoke + import_cost package tree
+
+### Итог сессии 2026-11-19 (прогон 2) — Docker Starter + physical import_cost + license grace
+
+| Блок | Статус |
+| --- | --- |
+| `deploy/crm/` Dockerfile multi-stage (Vite build) + entrypoint bootstrap + compose (Gotenberg default) | ✅ README пошагово |
+| `crm:install --no-interaction` флаги DB/Redis/admin | ✅ |
+| `import_cost` → `modules/import_cost/` + composer PSR-4 + ServiceProvider | ✅ soft DI Contract/Null в core |
+| `build-prod-artifact.ps1 -ExcludeModules import_cost` читает `ownership-paths.json` | ✅ |
+| License `exp` + `grace_days` (default 14); после grace ModuleGate → 404 add-on | ✅ |
+| `module:install` dir/zip; `MODULES_SIGNATURE_VERIFY` (compose default false) | ✅ |
+| PHPUnit packaging/license/import_cost | ✅ 27 passed |
+| Docker daemon на этой машине | ❌ не запущен — `compose config` OK, `build` не гоняли |
+| Commit | ❌ не делали |
+
+**Проверка на тестовом сервере сейчас:** см. `deploy/crm/README.md` — `cp .env.example .env` → `docker compose … up -d --build` → логин admin → Starter; `/modules/import-cost` при пакете на диске / `module:install`; без пакета или после grace lease → 404.
+
+**Ещё не готово до prod-дистрибутива:** vendor license server + heartbeat; CI-подпись пакетов; отдельный Starter image без mono-repo bind; вынос УУ/Budget; own_fleet package; demo dump; Vue add-on без host copy / rebuild.
+
+**Следующий шаг:** поднять Docker на тестовом хосте (включить Docker Desktop / Linux daemon) и пройти smoke по README. **Commit — только по запросу РОП.**
+
+---
+
+### Архив — packaging design + spike каркас (ранее 2026-11-19)
+
+Канон: `docs/self-hosted-packaging-design.md` · ownership: `docs/module-path-ownership-import-cost.md`.
+
+---
+
+**Обновлено (архив):** 2026-10-26 · **Ветка:** `master` · **тема:** fill титула ЭЭР + MCP снова в `.cursor/mcp.json`
 
 ### Итог сессии 2026-10-26 — ЭЭР fill и конфиг Cursor
 
@@ -15,29 +63,25 @@
 | `v5-crm-prod` и `exchange-obsidian` | только `~/.cursor/mcp.json`, не в git |
 | Плагин Figma | вырезан из `.cursor/settings.json` |
 
-**Следующий шаг:** перезагрузить окно Cursor, чтобы подхватить MCP. На 1С — EntitySet ЭЭР и метод fill. В `Exchange/.hivemind` всё ещё лежат `vault.db`, `vault.db-wal`, `vault.db-shm`.
-
 ---
 
-**Обновлено (архив):** 2026-10-20 · **Ветка:** `master` · **HEAD:** `820ebf11` · **тема:** Hive Mind — sqlite вне Яндекс.Диска
+**Обновлено:** 2026-12-06 · **тема:** Hive Mind — sqlite снова вне Яндекс.Диска (TR0MB0C0MP)
 
-### Итог — `vault (копия с компьютера …).db-shm` в `Exchange/.hivemind`
+### Итог — `vault (копия с компьютера TR0MB0C0MP).db-shm`
 
 | Блок | Статус |
 | --- | --- |
-| ~13 тыс. конфликтных `*.db-shm` (~430 МБ) с TR0MBHONOR / TR0MB0C0MP | ✅ удалены локально, Диск дозаливает удаления |
-| Причина | SQLite WAL (`vault.db-shm`) лежит в синхронизируемой папке; Яндекс.Диск 4 не умеет исключить `*.db-shm` и на каждый конфликт пишет «копия с компьютера ИМЯ (N)» |
-| Рабочая база TR0MBHONOR | `%LOCALAPPDATA%\HiveMind\Exchange\vault.db` (33 заметки) |
-| Лаунчер | `tools/hivemind-mcp-start.mjs` — не в git (`.gitignore`). Канон для второго ПК: `Exchange/for_note/tools/hivemind-mcp-start.mjs` |
+| ~364 конфликтных/синкованных sqlite в `.hivemind` | ✅ удалены |
+| Живая БД | `%LOCALAPPDATA%\HiveMind\Exchange\vault.db` |
+| Лаунчер | обновлён `v5.local/tools/hivemind-mcp-start.mjs` + канон `Exchange/for_note/tools/` |
+| mcp.json | `HIVEMIND_DB_PATH` на LocalAppData |
+| Smoke | MCP стартует с local db; в `.hivemind` только `skipped-files.log` + README |
 
-**Почему так:** пока `vault.db-shm` открыт, клиент не заменяет файл и сохраняет входящую версию под новым именем. Номер только растёт.
+**Регрессия:** на большом ПК оставался старый лаунчер → SQLite снова писался в Диск → копии каждые ~1–2 мин.
 
-**На TR0MB0C0MP:** скопировать `for_note/tools/hivemind-mcp-start.mjs` → `v5.local/tools/`, перезапустить Cursor. Лаунчер сам копирует базу в `%LOCALAPPDATA%\HiveMind\Exchange\`, если её ещё нет, и патчит npx-кэш `@hiveforge/hivemind-mcp`, чтобы не писать sqlite в vault. После перезапуска удалить из `Exchange/.hivemind` только `vault.db`, `vault.db-wal`, `vault.db-shm`. `skipped-files.log` оставить.
+**Ноутбук:** синк `for_note/tools/` → копировать лаунчер → `HIVEMIND_DB_PATH` → reload MCP → `cleanup-hivemind-yandex-conflicts.ps1`. Runbook: `Exchange/CRM/hivemind-sqlite-outside-yandex.md`.
 
-**Не делать:** запускать Hive Mind в обход лаунчера и снова класть живую sqlite в папку Диска. Маски исключений у клиента Диска 4 нет.
-
-**Следующий шаг:** большой ПК — подтянуть лаунчер и убрать три sqlite-файла из `.hivemind`.
-
+**Не делать:** запускать Hive Mind в обход лаунчера / возвращать `vault.db` в `.hivemind`.
 ---
 
 **Обновлено (архив):** 2026-10-05 16:20 · **тема:** ЭТрН fill «ok» но форма пустая

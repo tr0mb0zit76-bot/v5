@@ -18,6 +18,7 @@
 | `v5-local-Components-Fleet-Own-Fleet.md` | `.../v5-local/Components/Fleet Own Fleet.md` |
 | `v5-local-Components-Documents-Registry.md` | `.../v5-local/Components/Documents Registry.md` |
 | `knowledge-graph-notes.md` | `Yandex.Disk/Exchange/CRM/knowledge-graph-notes.md` |
+| `hivemind-sqlite-outside-yandex.md` | `Yandex.Disk/Exchange/CRM/hivemind-sqlite-outside-yandex.md` |
 
 Путь по умолчанию: `C:\Sync\Yandex.Disk\Exchange`. На другом ПК — `-ExchangeRoot`.
 
