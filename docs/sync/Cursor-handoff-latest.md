@@ -3,7 +3,36 @@
 > **Синхронизация:** Yandex Disk `Exchange/CRM/` · **Код:** `git pull` в `v5.local` · **Не через git:** Obsidian vault, `~/.cursor/mcp.json` (prod-токен).  
 > Источник в git: `docs/sync/Cursor-handoff-latest.md` → `pwsh -File scripts/sync-docs-to-yandex.ps1`
 
-## Latest — 2026-12-09 evening (tr0mbHonor → домашний ПК ОТДАТЬ)
+## Latest — 2026-12-10 midday (tr0mbHonor → домашний ПК ОТДАТЬ)
+
+**Тема:** handoff ноутбук → home PC через Yandex Exchange · **не merge / не деплой**  
+**Продукт:** CRM / v5 (`C:\OSPanel\home\v5.local`, `tr0mb0zit76-bot/v5`)  
+**Open docs PRs (не merge без запроса):** [v5 #5](https://github.com/tr0mb0zit76-bot/v5/pull/5) HiveMind · [v5 #6](https://github.com/tr0mb0zit76-bot/v5/pull/6) prior ОТДАТЬ  
+**SaaS tip (pointer only):** Russian validation `83dd72d` on tip through #35; Orientum OData bound (~1736 EntitySets) — bind на **saas/orientum**, не AA в Traklo
+
+| Блок | Статус |
+| --- | --- |
+| Живая SQLite | `%LOCALAPPDATA%\HiveMind\Exchange\vault.db` (**не** в Я.Диске) |
+| Канон tools | `Exchange/for_note/tools/` (без правок в этой сессии) → локально `sync-hivemind-launcher-to-local.ps1` |
+| Runbook | `docs/sync/hivemind-sqlite-outside-yandex.md` → `Exchange/CRM/…` |
+| Orientum 1C OData | EntitySets live на saas/orientum; **не** биндить AA secrets в Traklo/Orientum |
+| Platform admin user-count | фикс **saas #31** (`crmStaff`), не v5 |
+| SaaS Motivation (pointer) | company staff pickers + margin «Бонус %» + fallback — saas #34; RU validation saas #35 |
+
+**Решения:** HiveMind SQLite off Yandex; ОТДАТЬ обязателен для Exchange (Cloud+2 Machines не заменяет локальный sync); пароли в reports/handoff не писать.
+
+**Home PC ЗАБРАТЬ:**
+1. Дождаться синка `Exchange/CRM/` (+ `Exchange/for_note/tools/`)
+2. `cd C:\OSPanel\home\v5.local` → fetch/pull handoff-ветки
+3. `pwsh -File scripts/sync-docs-to-yandex.ps1 -ExchangeRoot "<Exchange>"`
+4. Прочитать `docs/sync/Cursor-handoff-latest.md`
+5. HiveMind: local launcher + `HIVEMIND_DB_PATH` → reload MCP
+
+**Не делать:** класть `vault.db*` в `Exchange/.hivemind`; биндить Avtoaliyans 1C в Traklo; merge docs PR без запроса.
+
+---
+
+### Архив — 2026-12-09 evening (tr0mbHonor → домашний ПК ОТДАТЬ)
 
 **Тема:** handoff ноутбук → home PC через Yandex Exchange · **не merge / не деплой**  
 **Продукт:** Traklo v5 / CRM (`C:\OSPanel\home\v5.local`, `tr0mb0zit76-bot/v5`) · рядом saas tip / Orientum  

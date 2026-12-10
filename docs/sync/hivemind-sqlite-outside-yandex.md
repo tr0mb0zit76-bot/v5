@@ -1,7 +1,7 @@
 # Hive Mind: SQLite вне Яндекс.Диска
 
-**Обновлено:** 2026-12-09 evening · **ПК:** tr0mbHonor ОТДАТЬ → home PC (SQLite по-прежнему off Yandex; destructive cleanup не делали)  
-**Ранее:** 2026-12-06 · TR0MB0C0MP (повторный фикс после регрессии)
+**Обновлено:** 2026-12-10 midday · **ПК:** tr0mbHonor ОТДАТЬ → home PC (SQLite off Yandex; tools/sqlite не трогали)  
+**Ранее:** 2026-12-09 evening · tr0mbHonor ОТДАТЬ · 2026-12-06 · TR0MB0C0MP (повторный фикс после регрессии)
 
 ## Симптом
 
